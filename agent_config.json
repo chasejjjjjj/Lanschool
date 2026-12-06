@@ -1,0 +1,10 @@
+{
+  "name": "Student-PC-1",
+  "pin": "4821",
+  "discovery_port": 45454,
+  "stream_port": 45455,
+  "fps": 3,
+  "jpeg_quality": 60,
+  "scale": 0.6,
+  "auto_accept": false
+}
