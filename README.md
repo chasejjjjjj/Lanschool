@@ -4,6 +4,20 @@ A small, self-hosted classroom screen-monitoring tool: a **teacher console**
 discovers **student agents** on the same Wi-Fi/LAN and can view their live
 screens.
 
+## Quick start — no Python needed (standalone executables)
+
+Prebuilt, dependency-free binaries are in [`dist/`](dist/) (see
+[dist/README.md](dist/README.md)):
+
+- Copy `dist/lanschool-agent.exe` + `dist/agent_config.json` onto each
+  device you want to be able to view; double-click the exe.
+- On your machine, double-click `dist/lanschool.exe` — a browser dashboard
+  opens: pick a device, enter the PIN (`4821` by default), watch live.
+- The source for these is in [`app/`](app/) (Go, no GUI toolkit needed).
+
+The rest of this README describes the original Python implementation in
+this repo, which does the same job with `agent.py` / `console.py`.
+
 ## How it works (and its limits, by design)
 
 - Every monitored device must be running `agent.py`. There is no way to view
