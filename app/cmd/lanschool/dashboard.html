@@ -5,7 +5,7 @@
 <title>Screen Monitor — Teacher Console</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --bg:#14161a; --panel:#1e2127; --line:#2c313a; --fg:#e8eaed; --dim:#9aa0a6; --accent:#4f8cff; --red:#e05555; }
+  :root { --bg:#14161a; --panel:#1e2127; --line:#2c313a; --fg:#e8eaed; --dim:#9aa0a6; --accent:#4f8cff; --red:#e05555; --green:#7bd88f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,Segoe UI,sans-serif; }
   header { display:flex; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
@@ -14,10 +14,10 @@
   .pin { display:flex; align-items:center; gap:6px; margin-left:auto; }
   .pin label { color:var(--dim); font-size:13px; }
   .pin input { background:var(--panel); border:1px solid var(--line); color:var(--fg); border-radius:6px; padding:6px 10px; width:110px; font-size:14px; }
-  main { display:grid; grid-template-columns: 320px 1fr; gap:0; min-height:calc(100vh - 62px); }
-  aside { border-right:1px solid var(--line); padding:14px; }
-  aside .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  aside h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0; }
+  main { display:grid; grid-template-columns: 340px 1fr; gap:0; min-height:calc(100vh - 62px); }
+  aside { border-right:1px solid var(--line); padding:14px; overflow-y:auto; max-height:calc(100vh - 62px); }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:14px 0 8px; }
+  aside h2:first-child { margin-top:0; }
   .dev { padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; cursor:pointer; transition:border-color .15s; }
   .dev:hover { border-color:var(--accent); }
   .dev .n { font-weight:600; }
@@ -25,7 +25,11 @@
   .badge { font-size:11px; padding:1px 8px; border-radius:10px; margin-left:8px; }
   .badge.idle { background:#2a2f37; color:var(--dim); }
   .badge.live { background:#3a2225; color:var(--red); }
-  .empty { color:var(--dim); padding:18px 4px; font-size:13px; }
+  .badge.green { background:#223427; color:var(--green); }
+  .empty { color:var(--dim); padding:10px 4px; font-size:13px; }
+  .joinbox { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:6px; }
+  .joinbox .u { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--accent); user-select:all; }
+  .joinbox .d { color:var(--dim); font-size:12px; margin-top:2px; }
   section { padding:14px; display:flex; flex-direction:column; }
   #viewbar { display:none; align-items:center; gap:12px; margin-bottom:10px; }
   #viewbar .n { font-weight:600; }
@@ -39,7 +43,7 @@
 <body>
 <header>
   <h1>Screen Monitor</h1>
-  <span class="hint">devices running lanschool-agent on this network</span>
+  <span class="hint" id="modehint"></span>
   <div class="pin">
     <label for="pin">PIN</label>
     <input id="pin" type="password" autocomplete="off">
@@ -47,11 +51,16 @@
 </header>
 <main>
   <aside>
-    <div class="top">
-      <h2>Devices</h2>
-      <span class="hint" id="count"></span>
+    <h2>Browser screens — no install</h2>
+    <div class="joinbox">
+      <div class="d">Students open this link and click "Share my screen":</div>
+      <div class="u" id="joinurl">…</div>
+      <div class="d">They'll see a certificate warning once — click Advanced → Proceed.</div>
     </div>
-    <div id="list"><div class="empty">Scanning&hellip;</div></div>
+    <div id="sharers"><div class="empty">No one is sharing right now.</div></div>
+
+    <h2>Agent devices</h2>
+    <div id="list"><div class="empty">Scanning…</div></div>
   </aside>
   <section>
     <div id="viewbar">
@@ -67,18 +76,64 @@ const pinInput = document.getElementById('pin');
 pinInput.value = localStorage.getItem('ls_pin') || '';
 pinInput.addEventListener('change', () => localStorage.setItem('ls_pin', pinInput.value));
 
-let current = null;
-let scanTimer = null;
+let current = null;      // {kind:'agent'|'browser', ...}
+let pollTimer = null;    // browser-frame poller
 
-async function scan() {
+function pin() { return encodeURIComponent(pinInput.value.trim()); }
+
+/* ---------- browser (no-install) sharers ---------- */
+
+async function loadJoinURL() {
+  try {
+    const r = await (await fetch('/api/myip')).json();
+    const ip = r.ips && r.ips.length ? r.ips[0] : location.hostname;
+    document.getElementById('joinurl').textContent = `https://${ip}:${r.https_port}/join`;
+    document.getElementById('modehint').textContent = 'students can join from their browser';
+  } catch (e) {}
+}
+
+async function scanSharers() {
+  try {
+    const r = await fetch('/api/sharers?pin=' + pin());
+    if (r.status === 401) { setSharers([]); return; }
+    const sharers = await r.json();
+    setSharers(sharers);
+    if (current && current.kind === 'browser' &&
+        !sharers.some(s => s.id === current.id)) {
+      stopView();
+      viewMessage('Sharing ended — ' + current.name + ' stopped or closed the tab.');
+    }
+  } catch (e) {}
+  setTimeout(scanSharers, 2000);
+}
+
+function setSharers(sharers) {
+  const box = document.getElementById('sharers');
+  box.innerHTML = '';
+  if (!sharers.length) {
+    box.innerHTML = '<div class="empty">No one is sharing right now.</div>';
+    return;
+  }
+  for (const s of sharers) {
+    const el = document.createElement('div');
+    el.className = 'dev';
+    el.innerHTML = `<span class="n">${esc(s.name)}</span>` +
+      `<span class="badge green">live</span><div class="h">via browser</div>`;
+    el.onclick = () => viewBrowser(s);
+    box.appendChild(el);
+  }
+}
+
+/* ---------- agent devices ---------- */
+
+async function scanAgents() {
   try {
     const r = await fetch('/api/devices');
     const devs = await r.json();
     const list = document.getElementById('list');
-    document.getElementById('count').textContent = devs.length + ' found';
     list.innerHTML = '';
     if (!devs.length) {
-      list.innerHTML = '<div class="empty">No devices found.<br><br>Is lanschool-agent running on the other computers, and are they on the same Wi-Fi?</div>';
+      list.innerHTML = '<div class="empty">No agent devices found. That\'s fine — browser screens work without any install.</div>';
     }
     for (const d of devs) {
       const el = document.createElement('div');
@@ -86,34 +141,64 @@ async function scan() {
       el.innerHTML = `<span class="n">${esc(d.name)}</span>` +
         `<span class="badge ${d.sharing ? 'live' : 'idle'}">${d.sharing ? 'sharing' : 'idle'}</span>` +
         `<div class="h">${esc(d.host)}:${d.port}</div>`;
-      el.onclick = () => view(d);
+      el.onclick = () => viewAgent(d);
       list.appendChild(el);
     }
-  } catch (e) { /* dashboard server gone */ }
-  scanTimer = setTimeout(scan, 2500);
+  } catch (e) {}
+  setTimeout(scanAgents, 2500);
 }
 
-function view(d) {
-  const pin = pinInput.value;
-  if (!pin) { alert('Enter the agent PIN first (top right).'); return; }
-  current = d;
+/* ---------- viewing ---------- */
+
+function clearPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function viewMessage(msg) {
+  document.getElementById('viewbox').innerHTML = `<div class="empty">${esc(msg)}</div>`;
+}
+
+function viewAgent(d) {
+  clearPoll();
+  const p = pin();
+  if (!p) { alert('Enter the PIN first (top right).'); return; }
+  current = { kind: 'agent', name: d.name };
   document.getElementById('vname').textContent = d.name + ' — ' + d.host;
   document.getElementById('newtab').href =
-    `/api/view?host=${encodeURIComponent(d.host)}&port=${d.port}&pin=${encodeURIComponent(pin)}&teacher=${encodeURIComponent('Teacher')}`;
+    `/api/view?host=${encodeURIComponent(d.host)}&port=${d.port}&pin=${p}`;
   document.getElementById('viewbar').style.display = 'flex';
   const box = document.getElementById('viewbox');
   box.innerHTML = 'Connecting…';
   const img = new Image();
-  img.onerror = () => {
-    box.innerHTML = `<div class="err">Could not start viewing ${esc(d.name)}.<br><br>` +
-      'Wrong PIN, request denied, or the agent is not reachable.</div>';
-  };
-  img.src = `/api/view?host=${encodeURIComponent(d.host)}&port=${d.port}&pin=${encodeURIComponent(pin)}&t=${Date.now()}`;
+  img.onerror = () => viewMessage(`Could not start viewing ${esc(d.name)}. Wrong PIN, request denied, or agent unreachable.`);
+  img.src = `/api/view?host=${encodeURIComponent(d.host)}&port=${d.port}&pin=${p}&t=${Date.now()}`;
   box.innerHTML = '';
   box.appendChild(img);
 }
 
+function viewBrowser(s) {
+  clearPoll();
+  const p = pin();
+  if (!p) { alert('Enter the PIN first (top right).'); return; }
+  current = { kind: 'browser', id: s.id, name: s.name };
+  document.getElementById('vname').textContent = s.name + ' — via browser';
+  document.getElementById('newtab').href =
+    `/api/live/${encodeURIComponent(s.id)}/latest.jpg?pin=${p}`;
+  document.getElementById('viewbar').style.display = 'flex';
+  const box = document.getElementById('viewbox');
+  box.innerHTML = 'Waiting for first frame…';
+  const img = new Image();
+  box.innerHTML = '';
+  box.appendChild(img);
+  img.onerror = () => { img.src = ''; };
+  const refresh = () => {
+    if (!current || current.id !== s.id) return;
+    img.src = `/api/live/${encodeURIComponent(s.id)}/latest.jpg?pin=${p}&t=${Date.now()}`;
+  };
+  refresh();
+  pollTimer = setInterval(refresh, 500);
+}
+
 function stopView() {
+  clearPoll();
   current = null;
   document.getElementById('viewbar').style.display = 'none';
   document.getElementById('viewbox').innerHTML = 'Select a device on the left to view its screen.';
@@ -125,7 +210,9 @@ function esc(s) {
   return d.innerHTML;
 }
 
-scan();
+loadJoinURL();
+scanSharers();
+scanAgents();
 </script>
 </body>
 </html>

@@ -7,13 +7,20 @@ screens.
 ## Quick start — no Python needed (standalone executables)
 
 Prebuilt, dependency-free binaries are in [`dist/`](dist/) (see
-[dist/README.md](dist/README.md)):
+[dist/README.md](dist/README.md)). Two ways to see screens:
 
-- Copy `dist/lanschool-agent.exe` + `dist/agent_config.json` onto each
-  device you want to be able to view; double-click the exe.
-- On your machine, double-click `dist/lanschool.exe` — a browser dashboard
-  opens: pick a device, enter the PIN (`4821` by default), watch live.
-- The source for these is in [`app/`](app/) (Go, no GUI toolkit needed).
+**Browser screens — no install, nothing to run on student devices.**
+Students open the console's link (`https://<teacher-ip>:8443/join`) in
+Chrome/Edge/Firefox and click **"Share my screen"** — the browser itself
+captures and streams it. The visible click is the on-screen consent, which
+pairs with a signed monitoring agreement; closing the tab stops sharing.
+The teacher dashboard lists active sharers and shows their screens live.
+
+**Agent devices —** copy `lanschool-agent.exe` + `agent_config.json` onto a
+device and run it; it appears in the dashboard under Agent devices
+(Allow/Deny dialog, PIN, red sharing indicator).
+
+Both modes can be mixed. Console source is in [`app/`](app/) (Go).
 
 The rest of this README describes the original Python implementation in
 this repo, which does the same job with `agent.py` / `console.py`.

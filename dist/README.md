@@ -2,35 +2,55 @@
 
 | File | Run on | Purpose |
 | --- | --- | --- |
-| `lanschool-agent.exe` | Windows — each device you want to view | Screen sharing agent |
 | `lanschool.exe` | Windows — the teacher's machine | Teacher dashboard (opens your browser) |
-| `lanschool-agent-linux` / `lanschool-linux` | Linux equivalents | Same, Linux builds |
+| `lanschool-agent.exe` | Windows — devices with the agent | Optional screen-share agent |
+| `lanschool-linux` / `lanschool-agent-linux` | Linux equivalents | Same, Linux builds |
 
-## Quick start (Windows)
+## Mode 1 — Browser screens: no install, nothing to run (recommended)
 
-1. Copy `lanschool-agent.exe` + `agent_config.json` to each device you want
-   to be able to view. Double-click the exe. A console window opens saying
-   the agent is running — that's all students see until someone requests
-   their screen.
-2. On your machine, double-click `lanschool.exe`. Your browser opens at
-   `http://127.0.0.1:8080` with the device dashboard.
-3. Enter the PIN (default `4821`, set in `agent_config.json`), click a
-   device, watch its screen live in the browser.
+The student never downloads or runs anything. This fits schools where
+students signed an agreement that their screen may be viewed: the one
+"Share my screen" click is the on-screen consent.
+
+1. On your machine, double-click `lanschool.exe` (keep `console_config.json`
+   in the same folder). First run creates `cert.pem`/`key.pem` next to the
+   exe — that's the console's HTTPS certificate.
+2. Your dashboard opens at `http://127.0.0.1:8080`. At the top left it
+   shows a **join link**, e.g. `https://192.168.1.20:8443/join`.
+3. Students open that link in Chrome/Edge/Firefox, type their name, and
+   click **"Share my screen"**. The browser asks them which screen/window
+   to share; the page then shows **"Your screen is being shared"** with a
+   Stop button. Closing the tab always stops sharing instantly.
+4. Their name appears under **Browser screens** on your dashboard — click
+   it and watch live (updates ~2x/second).
+
+Notes:
+
+- The browser shows a one-time certificate warning (self-signed LAN
+  certificate): **Advanced → Proceed to site**. That is expected.
+- The student page states that screens may be viewed per the signed
+  agreement — nothing is installed, recorded, or stored server-side.
+- Port **8443/TCP** must be reachable from student devices (Windows
+  Firewall will prompt — click **Allow access**).
+- Viewing is PIN-protected: the PIN comes from `console_config.json`
+  (`"pin"`, default `4821`) — type it in the dashboard's top-right PIN box.
+
+## Mode 2 — Agent devices (older style)
+
+Copy `lanschool-agent.exe` + `agent_config.json` onto a device and run it.
+It appears under **Agent devices** and shares its screen only after the
+Allow/Deny dialog + PIN, with a red "SCREEN IS BEING SHARED" box (OK =
+stop). Useful for lab machines where you want sharing without a browser
+tab. Agents and browser sharers can be mixed freely.
 
 ## Important
 
-- Change the **PIN** in `agent_config.json` before real use (both sides
-  read the same value; the console forwards whatever PIN you type in the
-  dashboard).
-- The agent always shows a consent dialog (Allow/Deny) and a red
-  "SCREEN IS BEING SHARED" box with an **OK** button that stops sharing.
-  Set `"auto_accept": true` in `agent_config.json` to skip the Allow/Deny
-  prompt (the red box still appears).
-- Config files are read from the same folder as the exe.
-- First run on Windows may trigger a SmartScreen/firewall prompt — click
-  "More info → Run anyway" and "Allow access" (it needs UDP 45454 and
-  TCP 45455 on the local network).
-- The dashboard listens only on `127.0.0.1:8080` (your machine only).
+- Change the **PIN** in `console_config.json` (and `agent_config.json` if
+  you use agents) before real use.
+- The dashboard listens only on `127.0.0.1:8080` (your machine only);
+  students reach the console on HTTPS port 8443.
+- First run on Windows may trigger a SmartScreen prompt — click
+  "More info → Run anyway".
 
 ## Rebuilding from source
 
@@ -38,6 +58,6 @@ Source lives in `../app` (Go). Cross-compile from any machine with Go:
 
 ```bash
 cd app
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../dist/lanschool-agent.exe ./cmd/lanschool-agent
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../dist/lanschool.exe ./cmd/lanschool
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../dist/lanschool-agent.exe ./cmd/lanschool-agent
 ```

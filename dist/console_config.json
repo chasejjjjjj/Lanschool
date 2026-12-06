@@ -1,5 +1,7 @@
 {
   "discovery_port": 45454,
   "listen": "127.0.0.1:8080",
-  "teacher_name": "Teacher"
+  "https_port": 8443,
+  "teacher_name": "Teacher",
+  "pin": "4821"
 }
