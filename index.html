@@ -51,6 +51,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 /* ---- SBOX v2: boot logo + gamertag + store/profile UI ---- */
 #logo{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s}
 #logo.off{opacity:0;pointer-events:none}
+#bottomEdge{position:fixed;left:0;right:0;bottom:0;height:8px;background:#000;z-index:46;pointer-events:none}
 #logoInner{position:relative;text-align:center;animation:logoIn 1.15s cubic-bezier(.2,.9,.25,1) both}
 #logoS{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:46vmin;line-height:.9;
  background:linear-gradient(160deg,#D6FF62 0%,#9BF00B 38%,#107C10 72%,#042404 100%);
@@ -81,6 +82,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 <canvas id="gl"></canvas>
 <div id="scanlines"></div>
 <div id="vignette"></div>
+<div id="bottomEdge"></div>
 <div id="bootMsg">PRESS ANY KEY TO SKIP</div>
 <div id="logo"><div id="logoInner"><div id="logoS">S</div><div id="logoWord"><span>SBOX</span></div><div id="logoSub">PRESS ANY KEY</div></div></div>
 <div id="gamertag"></div>
@@ -7056,7 +7058,7 @@ const tubesGroup=new THREE.Group();
 tubesGroup.visible=false;
 scene.add(tubesGroup);
 const pulses=[];
-const tabBaseY=[3.05,1.55,.05,-1.45,-2.95];
+const tabBaseY=[2.5,1.25,0,-1.25,-2.5];
 function buildTubes(){
   tabBaseY.forEach(y=>{
     const end=new THREE.Vector3(1.2,y,.55-Math.abs(y)*.12);
@@ -7133,7 +7135,7 @@ function makeTabTexture(label,active){
   return t;
 }
 function buildTabs(){
-  for(let i=0;i<4;i++){
+  for(let i=0;i<BLADES.length;i++){
     tabTexDim[i]=makeTabTexture(BLADES[i].label,false);
     tabTexHot[i]=makeTabTexture(BLADES[i].label,true);
     const m=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.7),
@@ -7155,7 +7157,7 @@ function redrawTabs(){
   });
 }
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{
-  for(let i=0;i<4;i++){
+  for(let i=0;i<BLADES.length;i++){
     tabTexDim[i].dispose(); tabTexHot[i].dispose();
     tabTexDim[i]=makeTabTexture(BLADES[i].label,false);
     tabTexHot[i]=makeTabTexture(BLADES[i].label,true);
@@ -7237,7 +7239,7 @@ bootGroup.add(bootFlash);
 /* ==================== UI PANELS & STATE MACHINE ======================== */
 const panelEl=document.getElementById('panel');
 const UI={sel:0,gameSel:0,profSel:0};
-let state='LOGO', lastGame=null, reveal=0, bootT=0, bootFlashT=-1, logoT=0;
+let state='LOGO', lastGame=null, reveal=0, revealHold=0, bootT=0, bootFlashT=-1, logoT=0;
 function hidePanel(){ panelEl.classList.remove('on'); }
 function buildGamesPanel(){
   const lib=installedGames();
@@ -7431,7 +7433,7 @@ function backToMain(){
   state='MAIN'; flyTo('main',.9);
   setHint('↑↓ NAVIGATE · ENTER SELECT · MOUSE OR W/S');
 }
-function moveSel(d){ UI.sel=(UI.sel+d+5)%5; redrawTabs(); AudioSys.move(); }
+function moveSel(d){ UI.sel=(UI.sel+d+BLADES.length)%BLADES.length; redrawTabs(); AudioSys.move(); }
 function moveGame(d){
   if(state==='GAMES'){ const n=installedGames().length; if(!n) return; UI.gameSel=(UI.gameSel+d+n)%n; }
   else if(state==='STORE'){ UI.gameSel=(UI.gameSel+d+MY_GAMES.length)%MY_GAMES.length; }
@@ -7510,19 +7512,21 @@ function exitGame(){
   flyTo('sub',1.0);
   setHint('↑↓ SELECT · ENTER LAUNCH · ESC BACK');
 }
-function hideLogo(){
+function hideLogo(fast){
   const el=document.getElementById('logo');
   if(el&&!el.classList.contains('off')){
+    if(fast) el.style.transition='opacity .25s';
     el.classList.add('off');
-    setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },750);
+    setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },fast?300:750);
   }
 }
 function finishBoot(){
   if(state!=='BOOT'&&state!=='LOGO') return;
-  hideLogo();
+  const fromLogo=state==='LOGO';
+  hideLogo(fromLogo);
   bootGroup.visible=false;
   orbGroup.visible=true; tubesGroup.visible=true; chamber.visible=true;
-  reveal=0; state='MAIN';
+  reveal=0; revealHold=fromLogo?.3:0; state='MAIN';
   document.getElementById('bootMsg').style.display='none';
   redrawTabs();
   AudioSys.select();
@@ -7569,8 +7573,8 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();
     }
     else if(e.key==='Escape'||e.key==='Backspace'){ backToMain(); e.preventDefault(); }
-    else if(e.key==='ArrowLeft'){ openBlade((UI.sel+4)%5); e.preventDefault(); }
-    else if(e.key==='ArrowRight'){ openBlade((UI.sel+1)%5); e.preventDefault(); }
+    else if(e.key==='ArrowLeft'){ openBlade((UI.sel+BLADES.length-1)%BLADES.length); e.preventDefault(); }
+    else if(e.key==='ArrowRight'){ openBlade((UI.sel+1)%BLADES.length); e.preventDefault(); }
   }
 });
 window.addEventListener('keyup',e=>{
@@ -7650,7 +7654,8 @@ function animate(){
     }
     if(bootT>2.85) finishBoot();
   } else {
-    if(reveal<1) reveal=Math.min(1,reveal+dt*1.4);
+    if(revealHold>0){ revealHold-=dt; }
+    else if(reveal<1) reveal=Math.min(1,reveal+dt*1.4);
     orbLines.rotation.y+=dt*.22;
     orbLines.rotation.x=Math.sin(t*.3)*.08;
     orbRings.forEach(r=>{
