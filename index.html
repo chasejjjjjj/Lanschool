@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>XBOX — MAIN MENU (2001)</title>
+<title>SBOX — MAIN MENU (2001)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,34 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 #gameHud{position:fixed;top:0;left:0;right:0;z-index:56;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;font-size:14px;letter-spacing:.22em;color:#79c95f;text-shadow:0 0 8px rgba(16,124,16,.9);pointer-events:none}
 #exitBtn{pointer-events:auto;font-family:inherit;text-transform:uppercase;letter-spacing:.18em;font-size:13px;color:var(--hot);background:rgba(3,22,4,.85);border:1px solid var(--hot);border-radius:18px;padding:7px 18px;cursor:pointer;box-shadow:0 0 14px rgba(155,240,11,.3)}
 #exitBtn:hover{background:rgba(155,240,11,.15)}
+
+/* ---- SBOX v2: boot logo + gamertag + store/profile UI ---- */
+#logo{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s}
+#logo.off{opacity:0;pointer-events:none}
+#logoInner{position:relative;text-align:center;animation:logoIn 1.15s cubic-bezier(.2,.9,.25,1) both}
+#logoS{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:46vmin;line-height:.9;
+ background:linear-gradient(160deg,#D6FF62 0%,#9BF00B 38%,#107C10 72%,#042404 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 30px rgba(155,240,11,.55)) drop-shadow(0 0 90px rgba(16,124,16,.4));
+ animation:logoPulse 2.4s ease-in-out infinite}
+#logoWord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ font-family:'Rajdhani',sans-serif;font-weight:700;font-size:8.5vmin;letter-spacing:.4em;text-indent:.4em;
+ color:#042404;white-space:nowrap}
+#logoWord::before,#logoWord::after{content:'';position:absolute;left:-15vw;right:-15vw;height:2px;
+ background:linear-gradient(90deg,transparent,#9BF00B,transparent);box-shadow:0 0 12px rgba(155,240,11,.8)}
+#logoWord::before{top:-1.5vmin}
+#logoWord::after{bottom:-1.3vmin}
+#logoSub{margin-top:3vmin;font-size:2.1vmin;letter-spacing:.6em;color:#4f9c3f;animation:blink 1.4s steps(2) infinite}
+@keyframes logoIn{0%{opacity:0;transform:scale(1.55);filter:blur(14px)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 24px rgba(155,240,11,.45)) drop-shadow(0 0 70px rgba(16,124,16,.3))}50%{filter:drop-shadow(0 0 46px rgba(155,240,11,.8)) drop-shadow(0 0 120px rgba(16,124,16,.55))}}
+#gamertag{position:fixed;top:14px;left:18px;z-index:45;font-size:13px;letter-spacing:.22em;color:#8fd47c;text-shadow:0 0 8px rgba(16,124,16,.9)}
+#gamertag.none{color:#3f7c33}
+.row.dead{opacity:.45;cursor:default}
+.newprof{display:flex;gap:10px;margin:8px 0 2px;align-items:center}
+.newprof input{flex:1;min-width:0;background:rgba(4,30,6,.8);border:1px solid rgba(47,156,47,.5);border-radius:10px;color:var(--hot);font-family:inherit;font-size:15px;letter-spacing:.15em;text-transform:uppercase;padding:8px 12px;outline:none}
+.newprof input:focus{border-color:var(--hot);box-shadow:0 0 12px rgba(155,240,11,.35)}
+.newprof button{font-family:inherit;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--hot);background:rgba(3,22,4,.85);border:1px solid var(--hot);border-radius:14px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+#panel{max-height:88vh;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -54,6 +82,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 <div id="scanlines"></div>
 <div id="vignette"></div>
 <div id="bootMsg">PRESS ANY KEY TO SKIP</div>
+<div id="logo"><div id="logoInner"><div id="logoS">S</div><div id="logoWord"><span>SBOX</span></div><div id="logoSub">PRESS ANY KEY</div></div></div>
+<div id="gamertag"></div>
 <div id="panel"></div>
 <div id="hintbar"></div>
 <div id="toast"></div>
@@ -6659,16 +6689,16 @@ save=(()=>{try{const l=lastPlayed();if(l)return slotLoad(l.mode,l.slot);}catch(e
    High scores are stored under localStorage key 'xhs_<id>'.
    ======================================================================= */
 const MY_GAMES = [
-  { id:'orbital-pong', title:'ORBITAL PONG', genre:'SPORT / ARCADE',
+  { id:'orbital-pong', title:'ORBITAL PONG', genre:'SPORT / ARCADE', blocks:'6',
     desc:'Neon duel inside the reactor core. First pilot to 5 goals.',
     init: initOrbitalPong },
-  { id:'vector-asteroids', title:'VECTOR ASTEROIDS', genre:'SHOOTER',
+  { id:'vector-asteroids', title:'VECTOR ASTEROIDS', genre:'SHOOTER', blocks:'8',
     desc:'Classic vector rock-blasting. Split every asteroid to dust.',
     init: initVectorAsteroids },
-  { id:'reactor-snake', title:'REACTOR SNAKE', genre:'CLASSIC',
+  { id:'reactor-snake', title:'REACTOR SNAKE', genre:'CLASSIC', blocks:'5',
     desc:'Feed the core. Every bite spins the reactor faster.',
     init: initReactorSnake },
-  { id:'under-the-lights', title:'UNDER THE LIGHTS', genre:'SPORTS / SIM',
+  { id:'under-the-lights', title:'UNDER THE LIGHTS', genre:'SPORTS / SIM', blocks:'19',
     desc:'Friday-night gridiron under the glow. Full playbook football.',
     frame:true, srcId:'src-under-the-lights' }
 ];
@@ -6686,14 +6716,43 @@ function applySettings(){
   AudioSys.setVolume(Settings.volume);
 }
 function pulseSpeed(){ return (Settings.pulse/100)*4 + 0.6; }
-function getHS(id){ return +(localStorage.getItem('xhs_'+id)||0); }
-function setHS(id,v){ if(v>getHS(id)) localStorage.setItem('xhs_'+id,String(Math.round(v))); }
+function hsKey(id){ return 'xhs_'+(Profiles.active()||'GUEST')+'_'+id; }
+function getHS(id){ return +(localStorage.getItem(hsKey(id))||0); }
+function setHS(id,v){ if(v>getHS(id)) localStorage.setItem(hsKey(id),String(Math.round(v))); }
 function setHint(t){ document.getElementById('hintbar').textContent=t; }
 let toastTimer=null;
 function showToast(t){
   const el=document.getElementById('toast');
   el.textContent=t; el.classList.add('on');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),3200);
+}
+
+/* ================= SBOX HARD DRIVE: STORE & PROFILES =================== */
+const Store={
+  list(){ try{ const l=JSON.parse(localStorage.getItem('sbox_installed')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
+  has(id){ return this.list().indexOf(id)!==-1; },
+  install(id){ const l=this.list(); if(l.indexOf(id)===-1){ l.push(id); try{ localStorage.setItem('sbox_installed',JSON.stringify(l)); }catch(e){} } },
+  remove(id){ try{ localStorage.setItem('sbox_installed',JSON.stringify(this.list().filter(x=>x!==id))); }catch(e){} }
+};
+const Profiles={
+  list(){ try{ const l=JSON.parse(localStorage.getItem('sbox_profiles')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
+  active(){ try{ return localStorage.getItem('sbox_active'); }catch(e){ return null; } },
+  setActive(n){ try{ localStorage.setItem('sbox_active',n); }catch(e){} updateGamerTag(); },
+  add(n){
+    n=String(n||'').trim().toUpperCase().slice(0,12).replace(/[^A-Z0-9 _-]/g,'');
+    if(!n) return false;
+    const l=this.list();
+    if(l.indexOf(n)===-1){ l.push(n); try{ localStorage.setItem('sbox_profiles',JSON.stringify(l)); }catch(e){} }
+    this.setActive(n); return true;
+  }
+};
+function installedGames(){ return MY_GAMES.filter(g=>Store.has(g.id)); }
+function updateGamerTag(){
+  const el=document.getElementById('gamertag');
+  if(!el) return;
+  const a=Profiles.active();
+  el.textContent=a?('▲ '+a):'NO PROFILE — CREATE ONE IN MEMORY';
+  el.classList.toggle('none',!a);
 }
 
 /* ====================== PROCEDURAL AUDIO (2001 XBOX) =================== */
@@ -6997,7 +7056,7 @@ const tubesGroup=new THREE.Group();
 tubesGroup.visible=false;
 scene.add(tubesGroup);
 const pulses=[];
-const tabBaseY=[2.55,.95,-.65,-2.25];
+const tabBaseY=[3.05,1.55,.05,-1.45,-2.95];
 function buildTubes(){
   tabBaseY.forEach(y=>{
     const end=new THREE.Vector3(1.2,y,.55-Math.abs(y)*.12);
@@ -7024,6 +7083,7 @@ buildTubes();
 /* ---- the 4 iconic blade tabs (curved pill plates with canvas textures) ---- */
 const BLADES=[
   {label:'GAMES',sub:'games'},
+  {label:'STORE',sub:'store'},
   {label:'MEMORY',sub:'memory'},
   {label:'SETTINGS',sub:'settings'},
   {label:'INFO',sub:'info'}
@@ -7176,13 +7236,24 @@ bootGroup.add(bootFlash);
 
 /* ==================== UI PANELS & STATE MACHINE ======================== */
 const panelEl=document.getElementById('panel');
-const UI={sel:0,gameSel:0};
-let state='BOOT', lastGame=null, reveal=0, bootT=0, bootFlashT=-1;
+const UI={sel:0,gameSel:0,profSel:0};
+let state='LOGO', lastGame=null, reveal=0, bootT=0, bootFlashT=-1, logoT=0;
 function hidePanel(){ panelEl.classList.remove('on'); }
 function buildGamesPanel(){
+  const lib=installedGames();
+  if(!lib.length){
+    UI.gameSel=0;
+    panelEl.innerHTML=
+      '<div class="p-head">GAMES <small>0 INSTALLED</small></div>'+
+      '<div class="row dead"><span>NO TITLES INSTALLED</span><small>EMPTY</small></div>'+
+      '<div class="p-meta">YOUR HARD DRIVE IS EMPTY.<br>OPEN THE <b>STORE</b> BLADE AND INSTALL A GAME — IT INSTALLS TO THE CONSOLE, NOT YOUR COMPUTER.</div>'+
+      '<div class="p-foot">←→ SWITCH BLADE · ESC BACK</div>';
+    return;
+  }
+  if(UI.gameSel>=lib.length) UI.gameSel=0;
   panelEl.innerHTML=
-    '<div class="p-head">GAMES <small>'+MY_GAMES.length+' INSTALLED</small></div>'+
-    MY_GAMES.map((g,i)=>'<div class="row" data-i="'+i+'"><span>'+g.title+'</span><small>'+g.genre+'</small></div>').join('')+
+    '<div class="p-head">GAMES <small>'+lib.length+' INSTALLED</small></div>'+
+    lib.map((g,i)=>'<div class="row" data-i="'+i+'"><span>'+g.title+'</span><small>'+g.genre+'</small></div>').join('')+
     '<div class="p-meta" id="gMeta"></div>'+
     '<div class="p-foot">↑↓ SELECT · ENTER LAUNCH · ESC BACK · ←→ SWITCH BLADE</div>';
   panelEl.querySelectorAll('.row').forEach(r=>{
@@ -7194,27 +7265,111 @@ function buildGamesPanel(){
   refreshGamesSel();
 }
 function refreshGamesSel(){
+  const lib=installedGames();
   panelEl.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',+r.dataset.i===UI.gameSel));
-  const g=MY_GAMES[UI.gameSel];
-  document.getElementById('gMeta').innerHTML=
-    '<b>'+g.title+'</b><br>'+g.desc+'<br>HIGH SCORE '+String(getHS(g.id)).padStart(6,'0');
+  const meta=document.getElementById('gMeta');
+  if(!meta) return;
+  const g=lib[UI.gameSel];
+  if(!g){ meta.innerHTML=''; return; }
+  meta.innerHTML='<b>'+g.title+'</b><br>'+g.desc+'<br>HIGH SCORE '+String(getHS(g.id)).padStart(6,'0')+(Profiles.active()?' · '+Profiles.active():' · GUEST');
 }
 function buildMemoryPanel(){
+  const profs=Profiles.list();
+  if(UI.profSel>profs.length) UI.profSel=profs.length;
+  const act=Profiles.active();
   panelEl.innerHTML=
-    '<div class="p-head">MEMORY <small>XBOX HARD DRIVE</small></div>'+
-    MY_GAMES.map((g,i)=>'<div class="row" data-i="'+i+'"><span>'+g.title+' SAVE</span><small>'+
-      String(getHS(g.id)).padStart(6,'0')+' · 2 BLOCKS</small></div>').join('')+
-    '<div class="p-meta">HARD DRIVE: '+MY_GAMES.length*2+' OF 50 BLOCKS USED<br>AUDIO SOUNDTRACKS: 0 OF 100<br>MEMORY UNIT SLOT A: EMPTY</div>'+
-    '<div class="p-foot">↑↓ SELECT · ESC BACK · ←→ SWITCH BLADE</div>';
-  panelEl.querySelectorAll('.row').forEach(r=>{
+    '<div class="p-head">MEMORY <small>PROFILES · HARD DRIVE</small></div>'+
+    (profs.length?profs.map((p,i)=>'<div class="row" data-i="'+i+'"><span>'+(p===act?'★ ':'')+p+'</span><small>'+(p===act?'SIGNED IN':'SIGN IN')+'</small></div>').join('')
+      :'<div class="row dead"><span>NO PROFILES YET</span><small>CREATE ONE</small></div>')+
+    '<div class="newprof"><input id="npName" maxlength="12" placeholder="NEW GAMERTAG" autocomplete="off" spellcheck="false"><button id="npAdd" type="button">CREATE</button></div>'+
+    '<div class="p-meta" id="memMeta"></div>'+
+    '<div class="p-foot">↑↓ SELECT · ENTER SIGN IN · ESC BACK · ←→ SWITCH BLADE</div>';
+  panelEl.querySelectorAll('.row[data-i]').forEach(r=>{
     r.addEventListener('mouseenter',()=>{
-      if(UI.gameSel!==+r.dataset.i){ UI.gameSel=+r.dataset.i; refreshMemorySel(); AudioSys.move(); }
+      if(UI.profSel!==+r.dataset.i){ UI.profSel=+r.dataset.i; refreshMemorySel(); AudioSys.move(); }
     });
+    r.addEventListener('click',()=>{ UI.profSel=+r.dataset.i; memoryEnter(); });
   });
+  const add=document.getElementById('npAdd');
+  if(add) add.addEventListener('click',createProfile);
   refreshMemorySel();
 }
 function refreshMemorySel(){
+  panelEl.querySelectorAll('.row[data-i]').forEach(r=>r.classList.toggle('sel',+r.dataset.i===UI.profSel));
+  const meta=document.getElementById('memMeta');
+  if(!meta) return;
+  const profs=Profiles.list(), p=profs[UI.profSel];
+  const lib=installedGames();
+  const saves=lib.length?lib.map(g=>g.title+' '+String(getHS(g.id)).padStart(6,'0')).join(' · '):'NONE YET';
+  meta.innerHTML=(p?'<b>'+p+'</b><br>SIGNED IN — HIGH SCORES SAVE TO THIS PROFILE<br>':'<b>NO PROFILE SIGNED IN</b><br>SCORES SAVE TO GUEST UNTIL YOU SIGN IN<br>')+
+    'HARD DRIVE: '+lib.length+' TITLE'+(lib.length===1?'':'S')+' · '+lib.reduce((a,g)=>a+ +g.blocks,0)+' BLOCKS · SAVES: '+saves;
+}
+function memoryEnter(){
+  const profs=Profiles.list();
+  if(UI.profSel<profs.length){
+    Profiles.setActive(profs[UI.profSel]); AudioSys.select();
+    showToast('SIGNED IN AS '+Profiles.active());
+    buildMemoryPanel();
+  } else {
+    const el=document.getElementById('npName');
+    if(el) el.focus();
+  }
+}
+function createProfile(){
+  const el=document.getElementById('npName');
+  if(!el) return;
+  if(Profiles.add(el.value)){
+    AudioSys.launch(); showToast('SIGNED IN AS '+Profiles.active());
+    buildMemoryPanel();
+  } else {
+    AudioSys.back(); showToast('TYPE A GAMERTAG — LETTERS AND NUMBERS');
+    el.focus();
+  }
+}
+
+/* ====================== STORE PANEL ==================================== */
+function buildStorePanel(){
+  if(UI.gameSel>=MY_GAMES.length) UI.gameSel=0;
+  panelEl.innerHTML=
+    '<div class="p-head">STORE <small>'+MY_GAMES.length+' TITLES · FREE</small></div>'+
+    MY_GAMES.map((g,i)=>{
+      const inst=Store.has(g.id);
+      return '<div class="row" data-i="'+i+'"><span>'+g.title+'</span><small>'+(inst?'INSTALLED ✓':g.blocks+' BLOCKS · FREE')+'</small></div>';
+    }).join('')+
+    '<div class="p-meta" id="stMeta"></div>'+
+    '<div class="p-foot">↑↓ BROWSE · ENTER INSTALL / REMOVE · ←→ SWITCH BLADE</div>';
+  panelEl.querySelectorAll('.row').forEach(r=>{
+    r.addEventListener('mouseenter',()=>{
+      if(UI.gameSel!==+r.dataset.i){ UI.gameSel=+r.dataset.i; refreshStoreSel(); AudioSys.move(); }
+    });
+    r.addEventListener('click',()=>{ UI.gameSel=+r.dataset.i; refreshStoreSel(); toggleInstall(); });
+  });
+  refreshStoreSel();
+}
+function refreshStoreSel(){
   panelEl.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',+r.dataset.i===UI.gameSel));
+  const meta=document.getElementById('stMeta');
+  if(!meta) return;
+  const g=MY_GAMES[UI.gameSel];
+  if(!g) return;
+  const inst=Store.has(g.id);
+  meta.innerHTML='<b>'+g.title+'</b><br>'+g.desc+'<br>'+(inst?'INSTALLED ON THE CONSOLE HARD DRIVE — ENTER TO REMOVE':'PRESS ENTER TO INSTALL TO THE CONSOLE HARD DRIVE');
+}
+function toggleInstall(){
+  const g=MY_GAMES[UI.gameSel];
+  if(!g) return;
+  if(Store.has(g.id)){
+    Store.remove(g.id); AudioSys.back();
+    showToast(g.title+' REMOVED FROM HARD DRIVE');
+    if(state==='STORE') buildStorePanel();
+  } else {
+    AudioSys.select(); showToast('INSTALLING '+g.title+' …');
+    setTimeout(()=>{
+      Store.install(g.id); AudioSys.launch();
+      showToast(g.title+' INSTALLED — FIND IT IN GAMES');
+      if(state==='STORE') buildStorePanel();
+    },900);
+  }
 }
 function buildSettingsPanel(){
   panelEl.innerHTML=
@@ -7234,26 +7389,28 @@ function buildSettingsPanel(){
   wire('sPulse','pulse',()=>{});
 }
 function buildInfoPanel(){
-  let total=0; MY_GAMES.forEach(g=>total+=getHS(g.id));
+  let total=0; installedGames().forEach(g=>total+=getHS(g.id));
   panelEl.innerHTML=
     '<div class="p-head">INFO <small>SYSTEM</small></div>'+
-    '<div class="kv"><span>SYSTEM</span><b>XBOX DASHBOARD — 2001 EDITION</b></div>'+
+    '<div class="kv"><span>SYSTEM</span><b>SBOX — 2001 EDITION · V2</b></div>'+
+    '<div class="kv"><span>GAMERTAG</span><b>'+(Profiles.active()||'NONE')+'</b></div>'+
     '<div class="kv"><span>RENDERER</span><b>WEBGL / THREE.JS r128</b></div>'+
     '<div class="kv"><span>VIDEO MODE</span><b>'+window.innerWidth+'×'+window.innerHeight+'</b></div>'+
     '<div class="kv"><span>CPU THREADS</span><b>'+(navigator.hardwareConcurrency||'N/A')+'</b></div>'+
     '<div class="kv"><span>CLOCK</span><b id="iClock">--:--:--</b></div>'+
-    '<div class="kv"><span>GAMES INSTALLED</span><b>'+MY_GAMES.length+'</b></div>'+
+    '<div class="kv"><span>GAMES INSTALLED</span><b>'+installedGames().length+' OF '+MY_GAMES.length+'</b></div>'+
     '<div class="kv"><span>CAREER HIGH SCORES</span><b>'+String(total).padStart(6,'0')+'</b></div>'+
     '<div class="p-foot">↑↓/W S NAVIGATE · ENTER/SPACE SELECT · ESC/BACKSPACE BACK<br>MOUSE: HOVER + CLICK BLADES AND LISTS · AUDIO UNLOCKS ON FIRST INPUT</div>';
 }
 function buildPanel(sub){
   if(sub==='games') buildGamesPanel();
+  else if(sub==='store') buildStorePanel();
   else if(sub==='memory') buildMemoryPanel();
   else if(sub==='settings') buildSettingsPanel();
   else buildInfoPanel();
 }
 function openBlade(i){
-  if(state==='RUN'||state==='LAUNCH'||state==='BOOT') return;
+  if(state==='RUN'||state==='LAUNCH'||state==='BOOT'||state==='LOGO') return;
   UI.sel=i; redrawTabs();
   AudioSys.select();
   const sub=BLADES[i].sub;
@@ -7274,11 +7431,13 @@ function backToMain(){
   state='MAIN'; flyTo('main',.9);
   setHint('↑↓ NAVIGATE · ENTER SELECT · MOUSE OR W/S');
 }
-function moveSel(d){ UI.sel=(UI.sel+d+4)%4; redrawTabs(); AudioSys.move(); }
+function moveSel(d){ UI.sel=(UI.sel+d+5)%5; redrawTabs(); AudioSys.move(); }
 function moveGame(d){
-  if(state!=='GAMES'&&state!=='MEMORY') return;
-  UI.gameSel=(UI.gameSel+d+MY_GAMES.length)%MY_GAMES.length;
-  refreshGamesSel(); refreshMemorySel(); AudioSys.move();
+  if(state==='GAMES'){ const n=installedGames().length; if(!n) return; UI.gameSel=(UI.gameSel+d+n)%n; }
+  else if(state==='STORE'){ UI.gameSel=(UI.gameSel+d+MY_GAMES.length)%MY_GAMES.length; }
+  else if(state==='MEMORY'){ const n=Profiles.list().length+1; UI.profSel=(UI.profSel+d+n)%n; }
+  else return;
+  refreshGamesSel(); refreshMemorySel(); refreshStoreSel(); AudioSys.move();
 }
 let frameEl=null, frameBlobUrl=null;
 const STORAGE_SHIM='<script>try{window.localStorage.getItem("x")}catch(e){const m={};try{Object.defineProperty(window,"localStorage",{value:{getItem:k=>(k in m)?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}}})}catch(e2){}}<\/script>';
@@ -7312,11 +7471,14 @@ function startFrameGame(g){
 }
 function launchGame(){
   if(state!=='GAMES') return;
-  const g=MY_GAMES[UI.gameSel];
+  const lib=installedGames();
+  if(!lib.length){ showToast('NOTHING INSTALLED — VISIT THE STORE'); return; }
+  const g=lib[UI.gameSel];
   lastGame=g;
   AudioSys.launch();
   state='LAUNCH'; hidePanel(); previewGroup.visible=false;
   flyTo('deep',1.15,()=>{
+    document.getElementById('gamertag').style.display='none';
     document.getElementById('gameWrap').classList.add('on');
     document.getElementById('gTitle').textContent=g.title+' — '+g.genre;
     setHint(g.frame?'CLICK [EXIT TO XBOX DASHBOARD] (TOP RIGHT) TO RETURN':'ESC EXIT TO XBOX DASHBOARD');
@@ -7341,14 +7503,23 @@ function exitGame(){
   currentStop=null; currentKeyHook=null;
   document.getElementById('gameCanvas').style.display='block';
   document.getElementById('gameWrap').classList.remove('on');
+  document.getElementById('gamertag').style.display='';
   AudioSys.back();
   state='GAMES'; previewGroup.visible=true; memoryGroup.visible=false;
   buildPanel('games'); panelEl.classList.add('on');
   flyTo('sub',1.0);
   setHint('↑↓ SELECT · ENTER LAUNCH · ESC BACK');
 }
+function hideLogo(){
+  const el=document.getElementById('logo');
+  if(el&&!el.classList.contains('off')){
+    el.classList.add('off');
+    setTimeout(()=>{ if(el.parentNode) el.parentNode.removeChild(el); },750);
+  }
+}
 function finishBoot(){
-  if(state!=='BOOT') return;
+  if(state!=='BOOT'&&state!=='LOGO') return;
+  hideLogo();
   bootGroup.visible=false;
   orbGroup.visible=true; tubesGroup.visible=true; chamber.visible=true;
   reveal=0; state='MAIN';
@@ -7369,9 +7540,14 @@ function resetIdle(){
 }
 window.addEventListener('keydown',e=>{
   AudioSys.unlock(); resetIdle();
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text'){
+    if(e.key==='Enter'&&e.target.id==='npName'){ createProfile(); }
+    else if(e.key==='Escape'){ e.target.blur(); }
+    return;
+  }
   Keys[e.key]=true;
   if(e.key.length===1) Keys[e.key.toLowerCase()]=true;
-  if(state==='BOOT'){ finishBoot(); e.preventDefault(); return; }
+  if(state==='LOGO'||state==='BOOT'){ finishBoot(); e.preventDefault(); return; }
   if(state==='RUN'){
     if(e.key==='Escape'||e.key==='Backspace'){ exitGame(); e.preventDefault(); return; }
     if(currentKeyHook) currentKeyHook(e.key);
@@ -7386,10 +7562,15 @@ window.addEventListener('keydown',e=>{
   } else {
     if(e.key==='ArrowUp'||k==='w'){ moveGame(-1); e.preventDefault(); }
     else if(e.key==='ArrowDown'||k==='s'){ moveGame(1); e.preventDefault(); }
-    else if(e.key==='Enter'||e.key===' '){ if(state==='GAMES') launchGame(); e.preventDefault(); }
+    else if(e.key==='Enter'||e.key===' '){
+      if(state==='GAMES') launchGame();
+      else if(state==='STORE') toggleInstall();
+      else if(state==='MEMORY') memoryEnter();
+      e.preventDefault();
+    }
     else if(e.key==='Escape'||e.key==='Backspace'){ backToMain(); e.preventDefault(); }
-    else if(e.key==='ArrowLeft'){ openBlade((UI.sel+3)%4); e.preventDefault(); }
-    else if(e.key==='ArrowRight'){ openBlade((UI.sel+1)%4); e.preventDefault(); }
+    else if(e.key==='ArrowLeft'){ openBlade((UI.sel+4)%5); e.preventDefault(); }
+    else if(e.key==='ArrowRight'){ openBlade((UI.sel+1)%5); e.preventDefault(); }
   }
 });
 window.addEventListener('keyup',e=>{
@@ -7412,7 +7593,7 @@ window.addEventListener('pointermove',e=>{
 });
 window.addEventListener('click',e=>{
   AudioSys.unlock(); resetIdle();
-  if(state==='BOOT'){ finishBoot(); return; }
+  if(state==='LOGO'||state==='BOOT'){ finishBoot(); return; }
   if(state==='RUN'||state==='LAUNCH') return;
   if(e.target.closest('#panel')||e.target.closest('button')||e.target.closest('input')) return;
   ray.setFromCamera(ndc,camera);
@@ -7445,7 +7626,10 @@ function animate(){
   }
   camera.position.copy(camPos);
   camera.lookAt(camLook);
-  if(state==='BOOT'){
+  if(state==='LOGO'){
+    logoT+=dt;
+    if(logoT>3.1){ hideLogo(); state='BOOT'; bootT=0; }
+  } else if(state==='BOOT'){
     bootT+=dt;
     const e=easeIO(Math.min(1,bootT/2.3));
     bootBlobs.forEach(b=>{
@@ -7779,6 +7963,7 @@ function initReactorSnake(canvas,onGameOver){
 
 /* =============================== INIT ================================== */
 applySettings();
+updateGamerTag();
 resetIdle();
 flyTo('main',3.2);
 animate();
