@@ -7294,7 +7294,7 @@ function startFrameGame(g){
     showToast('LOADING '+g.title+' — IF BLANK, PUT '+g.file.toUpperCase()+' NEXT TO INDEX.HTML');
   }
   else {
-    const raw=document.getElementById(g.srcId).textContent.replace(/<\\\/script>/gi,'<\\/script>');
+    const raw=document.getElementById(g.srcId).textContent.replace(/<\\\/script>/gi,'</scr'+'ipt>');
     if(raw.indexOf('PASTE THE COMPLETE')!==-1){
       showToast('GAME SOURCE NOT INSTALLED — PASTE IT INTO THE MARKED SLOT IN THIS FILE');
     }
