@@ -259,7 +259,7 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 100% at 50% 0%,#0
   <div class="sub">SELECT A SERVER &mdash; IF ONE IS BLOCKED, TRY ANOTHER</div>
   <button class="srv" onclick="go('https://www.inxanitylabs.com/games/grand-theft-auto-iv')"><b>SERVER 1 &middot; INXANITY PLAYER</b><small>RECOMMENDED &middot; PLAYS ON THE PAGE &middot; REAL XBOX 360 RECOMPILATION</small></button>
   <button class="srv" onclick="go('https://www.nonstopfreegames.com/game/gta-4')"><b>SERVER 2 &middot; NONSTOP GAMES</b><small>BACKUP &middot; HANDS OFF TO THE PLAYER SITE</small></button>
-  <div class="note">HEAVY GAME: NEEDS A STRONG PC, CHROME OR EDGE WITH WEBGPU, AND A ~7 GB FIRST INSTALL. IT WILL NOT RUN ON SCHOOL CHROMEBOOKS OR OLD LAPTOPS. IF IT STAYS BLACK, YOUR PC OR BROWSER DOESN'T SUPPORT WEBGPU.</div>
+  <div class="note">HOME PC ONLY &mdash; THIS GAME CANNOT RUN ON SCHOOL LAPTOPS. IT NEEDS A STRONG COMPUTER WITH WEBGPU (CHROME/EDGE) AND A ~7 GB FIRST INSTALL. IF THE SITES ARE BLOCKED ON YOUR NETWORK, PLAY IT AT HOME &mdash; FOR SCHOOL, USE GTA III WHICH RUNS ANYWHERE.</div>
 </div>
 <script>
 function go(u){setTimeout(function(){location.href=u;},350);}
@@ -9609,8 +9609,8 @@ const MY_GAMES = [
   { id:'gta3', title:'GTA III', genre:'OPEN WORLD', blocks:'4',
     desc:'Grand Theft Auto III (2001) \u2014 full Liberty City on the re3 engine, with 6 selectable servers. If one is blocked on your network, launch again and pick another. Radio, cheats and browser saves. Needs internet.',
     frame:true, srcId:'src-gta3', keepEsc:true },
-  { id:'gta4', title:'GTA IV', genre:'OPEN WORLD / WEBGPU', blocks:'0',
-    desc:'Grand Theft Auto IV (2008) \u2014 the real Xbox 360 game recompiled for the browser. HEAVY: needs a strong PC, Chrome or Edge with WebGPU, and a ~7 GB first install. Will not run on school Chromebooks or old laptops.',
+  { id:'gta4', title:'GTA IV', genre:'OPEN WORLD \u00b7 HOME PC ONLY', blocks:'0',
+    desc:'Grand Theft Auto IV (2008) \u2014 the real Xbox 360 game recompiled for the browser. HOME PC ONLY: needs a strong computer with WebGPU (Chrome/Edge) and a ~7 GB first install. Cannot run on school laptops, and the player sites may be blocked on school networks. For school, play GTA III instead.',
     frame:true, srcId:'src-gta4', keepEsc:true }
 ];
 
