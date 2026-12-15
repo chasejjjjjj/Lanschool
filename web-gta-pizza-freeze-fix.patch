@@ -1,0 +1,29 @@
+diff --git a/src/main.ts b/src/main.ts
+index ca5e8a4..4a54223 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -4049,6 +4049,7 @@ async function boot() {
+   };
+   sim.onFlushPlayerTasks=gettingUp=>{
+     abortPlayerAttack();
++    render.nativeCharacter?.resetLocomotion();
+     if(gettingUp){playerFallVersion++;playerDive=undefined;playerGetUp=0;playerStuckUnderCar=false;playerFallClip=undefined;render.nativeCharacter?.clearReaction();}
+   };
+   /** CPedPlacement::IsPositionClearOfCars at the player's origin (a unit above the feet). */
+diff --git a/src/simulation/Simulation.ts b/src/simulation/Simulation.ts
+index 1aabbf5..449e987 100644
+--- a/src/simulation/Simulation.ts
++++ b/src/simulation/Simulation.ts
+@@ -736,7 +736,11 @@ export class Simulation {
+     const resolved = characterMovement(this.character, this.playerCollider, { x: requested.x, y: this.player.verticalSpeed * dt + carryY, z: requested.z }, filter);
+     pushing.clear();
+     this.lastMove = { hits: [...resolved.hits], velocity: { x: dt > 0 ? requested.x / dt : 0, z: dt > 0 ? requested.z / dt : 0 } };
+-    const movement = resolved.movement;
++    // A ped a script froze stands in slight overlaps (the pizza counter's clerk among others) that every sweep
++    // depenetrates, which walks him out of the spot the script waits for him at: frozen, with nothing requested,
++    // nothing applies.
++    const movement = this.playerFrozen && requested.x === 0 && requested.z === 0
++      ? { x: 0, y: resolved.movement.y, z: 0 } : resolved.movement;
+     // CEntity::m_bIsStuck stand-in: a push the character controller could not carry out.
+     this.playerStuck = pushSpeed > 1 && (movement.x * push.x + movement.z * push.z) / pushSpeed < .25 * pushSpeed * dt;
+     // Authored decay shared with pedestrian impulses (exp(-5 t)).
