@@ -238,34 +238,6 @@ function qgun(u8){return new Response(new Blob([u8]).stream().pipeThrough(new De
 <\/script></body></html>
 </script>
 
-<script type="text/html" id="src-gta4">
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>GTA IV</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-html,body{margin:0;height:100%;background:radial-gradient(120% 100% at 50% 0%,#0a2d08 0%,#03140a 55%,#010601 100%);font-family:'Rajdhani',sans-serif;color:#79c95f;overflow:hidden}
-.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.logo{font-size:64px;font-weight:700;letter-spacing:.3em;color:#9BF00B;text-shadow:0 0 24px rgba(155,240,11,.55)}
-.sub{font-size:15px;letter-spacing:.28em;color:#4d8f3a;margin-bottom:6px}
-.srv{display:block;width:min(560px,86vw);text-align:left;background:rgba(3,22,4,.85);border:1px solid #2f7a1e;border-radius:10px;padding:12px 18px;cursor:pointer;color:#79c95f;font-family:inherit;box-shadow:0 0 12px rgba(16,124,16,.25)}
-.srv:hover{border-color:#9BF00B;background:rgba(155,240,11,.08)}
-.srv b{display:block;font-size:18px;letter-spacing:.14em;color:#9BF00B}
-.srv small{display:block;font-size:12px;letter-spacing:.16em;color:#4d8f3a;margin-top:2px}
-.note{font-size:12px;letter-spacing:.16em;color:#3c7a2c;max-width:580px;text-align:center;margin-top:8px;line-height:1.6}
-</style></head>
-<body>
-<div class="wrap">
-  <div class="logo">GTA IV</div>
-  <div class="sub">SELECT A SERVER &mdash; IF ONE IS BLOCKED, TRY ANOTHER</div>
-  <button class="srv" onclick="go('https://www.inxanitylabs.com/games/grand-theft-auto-iv')"><b>SERVER 1 &middot; INXANITY PLAYER</b><small>RECOMMENDED &middot; PLAYS ON THE PAGE &middot; REAL XBOX 360 RECOMPILATION</small></button>
-  <button class="srv" onclick="go('https://www.nonstopfreegames.com/game/gta-4')"><b>SERVER 2 &middot; NONSTOP GAMES</b><small>BACKUP &middot; HANDS OFF TO THE PLAYER SITE</small></button>
-  <div class="note">HOME PC ONLY &mdash; THIS GAME CANNOT RUN ON SCHOOL LAPTOPS. IT NEEDS A STRONG COMPUTER WITH WEBGPU (CHROME/EDGE) AND A ~7 GB FIRST INSTALL. IF THE SITES ARE BLOCKED ON YOUR NETWORK, PLAY IT AT HOME &mdash; FOR SCHOOL, USE GTA III WHICH RUNS ANYWHERE.</div>
-</div>
-<script>
-function go(u){setTimeout(function(){location.href=u;},350);}
-<\/script>
-</body></html>
-</script>
 <script type="text/html" id="src-gta3">
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>GTA III</title>
@@ -312,6 +284,34 @@ function cdn(base){
     setTimeout(function(){try{document.getElementById('msg').style.display='none';}catch(e3){}},2500);
   });
 }
+<\/script>
+</body></html>
+</script>
+<script type="text/html" id="src-gta5">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GTA V</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:radial-gradient(120% 100% at 50% 0%,#0a2d08 0%,#03140a 55%,#010601 100%);font-family:'Rajdhani',sans-serif;color:#79c95f;overflow:hidden}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.logo{font-size:64px;font-weight:700;letter-spacing:.3em;color:#9BF00B;text-shadow:0 0 24px rgba(155,240,11,.55)}
+.sub{font-size:15px;letter-spacing:.28em;color:#4d8f3a;margin-bottom:6px}
+.srv{display:block;width:min(560px,86vw);text-align:left;background:rgba(3,22,4,.85);border:1px solid #2f7a1e;border-radius:10px;padding:12px 18px;cursor:pointer;color:#79c95f;font-family:inherit;box-shadow:0 0 12px rgba(16,124,16,.25)}
+.srv:hover{border-color:#9BF00B;background:rgba(155,240,11,.08)}
+.srv b{display:block;font-size:18px;letter-spacing:.14em;color:#9BF00B}
+.srv small{display:block;font-size:12px;letter-spacing:.16em;color:#4d8f3a;margin-top:2px}
+.note{font-size:12px;letter-spacing:.16em;color:#3c7a2c;max-width:580px;text-align:center;margin-top:8px;line-height:1.6}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="logo">GTA V</div>
+  <div class="sub">HOME PC ONLY &mdash; OPENS IN ITS OWN TAB</div>
+  <button class="srv" onclick="go('https://playgta5.com/')"><b>PLAY &middot; PLAYGTA5.COM</b><small>STORY &amp; SANDBOX MODES &middot; MAIN SITE</small></button>
+  <button class="srv" onclick="go('https://fiveplay.lol/')"><b>PLAY &middot; FIVEPLAY.LOL</b><small>MIRROR &middot; TRY IF THE MAIN SITE IS BLOCKED OR DOWN</small></button>
+  <div class="note">THIS GAME CANNOT RUN ON SCHOOL LAPTOPS &mdash; IT NEEDS A STRONG COMPUTER WITH WEBGPU. IT OPENS IN ITS OWN TAB BECAUSE THE GAME ENGINE REFUSES TO RUN INSIDE ANY EMBEDDED PAGE (IT REQUIRES CROSS-ORIGIN ISOLATION &mdash; NO SITE CAN CHANGE THAT). FOR SCHOOL, USE GTA III.</div>
+</div>
+<script>
+function go(u){setTimeout(function(){window.open(u,'_blank','noopener');},350);}
 <\/script>
 </body></html>
 </script>
@@ -9609,9 +9609,9 @@ const MY_GAMES = [
   { id:'gta3', title:'GTA III', genre:'OPEN WORLD', blocks:'4',
     desc:'Grand Theft Auto III (2001) \u2014 full Liberty City on the re3 engine, with 6 selectable servers. If one is blocked on your network, launch again and pick another. Radio, cheats and browser saves. Needs internet.',
     frame:true, srcId:'src-gta3', keepEsc:true },
-  { id:'gta4', title:'GTA IV', genre:'OPEN WORLD \u00b7 HOME PC ONLY', blocks:'0',
-    desc:'Grand Theft Auto IV (2008) \u2014 the real Xbox 360 game recompiled for the browser. HOME PC ONLY: needs a strong computer with WebGPU (Chrome/Edge) and a ~7 GB first install. Cannot run on school laptops, and the player sites may be blocked on school networks. For school, play GTA III instead.',
-    frame:true, srcId:'src-gta4', keepEsc:true }
+  { id:'gta5', title:'GTA V', genre:'OPEN WORLD \u00b7 HOME PC ONLY', blocks:'0',
+    desc:'Grand Theft Auto V \u2014 the famous browser port. HOME PC ONLY: needs a strong computer with WebGPU. Opens in its own tab because the game engine refuses to run inside any embedded page (it requires cross-origin isolation). It will not run on school laptops. For school, play GTA III instead.',
+    frame:true, srcId:'src-gta5', keepEsc:true }
 ];
 
 /* ============================ SHARED INPUT ============================= */
