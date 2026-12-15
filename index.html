@@ -9525,7 +9525,10 @@ const MY_GAMES = [
     frame:true, srcId:'src-quake', keepEsc:true },
   { id:'cartridge', title:'CARTRIDGE SLOT', genre:'NES / SNES', blocks:'11',
     desc:'Drag & drop any NES or SNES ROM onto the slot \u2014 it boots instantly. ROMs never leave your machine.',
-    frame:true, srcId:'src-cart', keepEsc:true }
+    frame:true, srcId:'src-cart', keepEsc:true },
+  { id:'web-gta', title:'SAN ANDREAS', genre:'OPEN WORLD', blocks:'0',
+    desc:'The browser San Andreas re-creation from teozeng.dev \u2014 streams live, plays online. Saves stay on your device.',
+    frame:true, url:'https://teozeng.dev/web-gta/', keepEsc:true }
 ];
 
 /* ============================ SHARED INPUT ============================= */
@@ -10198,7 +10201,7 @@ function buildStorePanel(){
     '<div class="p-head">STORE <small>'+MY_GAMES.length+' TITLES · FREE</small></div>'+
     MY_GAMES.map((g,i)=>{
       const inst=Store.has(g.id);
-      return '<div class="row" data-i="'+i+'"><span>'+g.title+'</span><small>'+(inst?'INSTALLED ✓':g.blocks+' BLOCKS · FREE')+'</small></div>';
+      return '<div class="row" data-i="'+i+'"><span>'+g.title+'</span><small>'+(inst?'INSTALLED ✓':(g.url?'PLAYS ONLINE · FREE':g.blocks+' BLOCKS · FREE'))+'</small></div>';
     }).join('')+
     '<div class="p-meta" id="stMeta"></div>'+
     '<div class="p-foot">↑↓ BROWSE · ENTER INSTALL / REMOVE · ←→ SWITCH BLADE</div>';
