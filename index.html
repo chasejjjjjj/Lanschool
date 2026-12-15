@@ -238,6 +238,36 @@ function qgun(u8){return new Response(new Blob([u8]).stream().pipeThrough(new De
 <\/script></body></html>
 </script>
 
+<script type="text/html" id="src-gta3">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GTA III</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:radial-gradient(120% 100% at 50% 0%,#0a2d08 0%,#03140a 55%,#010601 100%);font-family:'Rajdhani',sans-serif;color:#79c95f;overflow:hidden}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.logo{font-size:64px;font-weight:700;letter-spacing:.3em;color:#9BF00B;text-shadow:0 0 24px rgba(155,240,11,.55)}
+.sub{font-size:15px;letter-spacing:.28em;color:#4d8f3a;margin-bottom:10px}
+.srv{display:block;width:min(560px,86vw);text-align:left;background:rgba(3,22,4,.85);border:1px solid #2f7a1e;border-radius:10px;padding:12px 18px;cursor:pointer;color:#79c95f;font-family:inherit;box-shadow:0 0 12px rgba(16,124,16,.25)}
+.srv:hover{border-color:#9BF00B;background:rgba(155,240,11,.08)}
+.srv b{display:block;font-size:18px;letter-spacing:.14em;color:#9BF00B}
+.srv small{display:block;font-size:12px;letter-spacing:.16em;color:#4d8f3a;margin-top:2px}
+.note{font-size:12px;letter-spacing:.18em;color:#3c7a2c;max-width:560px;text-align:center;margin-top:8px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="logo">GTA III</div>
+  <div class="sub">SELECT A SERVER &mdash; IF ONE IS BLOCKED, TRY ANOTHER</div>
+  <button class="srv" onclick="go(this,'https://raw.githack.com/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool/main/index.html')"><b>SERVER 1 &middot; GITHACK CDN</b><small>RECOMMENDED &middot; DIRECT GAME STREAM &middot; WORKS ON MOST NETWORKS</small></button>
+  <button class="srv" onclick="go(this,'https://wasm.rip/files/gta3/index.html')"><b>SERVER 2 &middot; WASM.RIP</b><small>PORT BY SHXYDER</small></button>
+  <button class="srv" onclick="go(this,'https://gta3browser.vercel.app/')"><b>SERVER 3 &middot; BROWSER EDITION</b><small>RE3 RUNTIME &middot; ASSET CACHE</small></button>
+  <button class="srv" onclick="go(this,'https://quenqgta.com/gta-3-online')"><b>SERVER 4 &middot; QUENQ GTA</b><small>SAVES + CHEATS UI</small></button>
+  <div class="note">FIRST LOAD STREAMS LIBERTY CITY &mdash; BE PATIENT. PICK THE FASTEST SERVER THAT ISN'T BLOCKED ON YOUR NETWORK.</div>
+</div>
+<script>
+function go(btn,u){try{var w=document.querySelector('.wrap');var m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#020a02;display:flex;align-items:center;justify-content:center;color:#9BF00B;font-size:20px;letter-spacing:.3em;font-family:inherit';m.textContent='CONNECTING TO SERVER...';w.appendChild(m);}catch(e){}setTimeout(function(){location.href=u;},450);}
+<\/script>
+</body></html>
+</script>
 <script type="text/html" id="src-cart">
 <!DOCTYPE html>
 <html lang="en">
@@ -9529,9 +9559,9 @@ const MY_GAMES = [
   { id:'web-gta', title:'SAN ANDREAS', genre:'OPEN WORLD', blocks:'0',
     desc:'The browser San Andreas re-creation from teozeng.dev \u2014 streams live, plays online. Saves stay on your device.',
     frame:true, url:'https://teozeng.dev/web-gta/', keepEsc:true },
-  { id:'gta3', title:'GTA III', genre:'OPEN WORLD', blocks:'0',
-    desc:'Grand Theft Auto III (2001) \u2014 all of Liberty City streamed live from gta3.fiveplay.lol on the re3 engine. Radio, cheats and browser saves included. Needs internet. Mirror: wasmarcade.com/gta3',
-    frame:true, url:'https://gta3.fiveplay.lol/', keepEsc:true }
+  { id:'gta3', title:'GTA III', genre:'OPEN WORLD', blocks:'4',
+    desc:'Grand Theft Auto III (2001) \u2014 full Liberty City on the re3 engine, with 4 selectable servers. If one is blocked on your network, launch again and pick another. Radio, cheats and browser saves. Needs internet.',
+    frame:true, srcId:'src-gta3', keepEsc:true }
 ];
 
 /* ============================ SHARED INPUT ============================= */
