@@ -252,19 +252,38 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 100% at 50% 0%,#0
 .srv b{display:block;font-size:18px;letter-spacing:.14em;color:#9BF00B}
 .srv small{display:block;font-size:12px;letter-spacing:.16em;color:#4d8f3a;margin-top:2px}
 .note{font-size:12px;letter-spacing:.18em;color:#3c7a2c;max-width:560px;text-align:center;margin-top:8px}
+#msg{position:fixed;inset:0;background:#020a02;display:none;align-items:center;justify-content:center;color:#9BF00B;font-size:20px;letter-spacing:.3em;text-align:center;padding:0 20px}
 </style></head>
 <body>
 <div class="wrap">
   <div class="logo">GTA III</div>
   <div class="sub">SELECT A SERVER &mdash; IF ONE IS BLOCKED, TRY ANOTHER</div>
-  <button class="srv" onclick="go(this,'https://raw.githack.com/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool/main/index.html')"><b>SERVER 1 &middot; GITHACK CDN</b><small>RECOMMENDED &middot; DIRECT GAME STREAM &middot; WORKS ON MOST NETWORKS</small></button>
-  <button class="srv" onclick="go(this,'https://wasm.rip/files/gta3/index.html')"><b>SERVER 2 &middot; WASM.RIP</b><small>PORT BY SHXYDER</small></button>
-  <button class="srv" onclick="go(this,'https://gta3browser.vercel.app/')"><b>SERVER 3 &middot; BROWSER EDITION</b><small>RE3 RUNTIME &middot; ASSET CACHE</small></button>
-  <button class="srv" onclick="go(this,'https://quenqgta.com/gta-3-online')"><b>SERVER 4 &middot; QUENQ GTA</b><small>SAVES + CHEATS UI</small></button>
-  <div class="note">FIRST LOAD STREAMS LIBERTY CITY &mdash; BE PATIENT. PICK THE FASTEST SERVER THAT ISN'T BLOCKED ON YOUR NETWORK.</div>
+  <button class="srv" onclick="cdn('https://cdn.jsdelivr.net/gh/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool@main/')"><b>SERVER 1 &middot; JSDELIVR CDN</b><small>RECOMMENDED &middot; MAINSTREAM DEV CDN &middot; RARELY BLOCKED</small></button>
+  <button class="srv" onclick="cdn('https://fastly.jsdelivr.net/gh/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool@main/')"><b>SERVER 2 &middot; JSDELIVR &middot; FASTLY</b><small>SAME CDN &middot; DIFFERENT ADDRESS &middot; TRY IF 1 IS BLOCKED</small></button>
+  <button class="srv" onclick="cdn('https://gcore.jsdelivr.net/gh/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool@main/')"><b>SERVER 3 &middot; JSDELIVR &middot; GCORE</b><small>SAME CDN &middot; DIFFERENT ADDRESS &middot; TRY IF 1-2 ARE BLOCKED</small></button>
+  <button class="srv" onclick="go('https://raw.githack.com/larpinguser/HelloWorldScriptBasicFunctionCSharpIsCool/main/index.html')"><b>SERVER 4 &middot; GITHACK CDN</b><small>DIRECT STREAM &middot; BLOCKED ON SOME NETWORKS</small></button>
+  <button class="srv" onclick="go('https://gta3browser.vercel.app/')"><b>SERVER 5 &middot; BROWSER EDITION</b><small>RE3 RUNTIME &middot; ASSET CACHE</small></button>
+  <button class="srv" onclick="go('https://quenqgta.com/gta-3-online')"><b>SERVER 6 &middot; QUENQ GTA</b><small>SAVES + CHEATS UI</small></button>
+  <div class="note">FIRST LOAD STREAMS LIBERTY CITY (~750 MB) &mdash; BE PATIENT. PICK THE FASTEST SERVER THAT ISN'T BLOCKED ON YOUR NETWORK.</div>
 </div>
+<div id="msg">CONNECTING...</div>
 <script>
-function go(btn,u){try{var w=document.querySelector('.wrap');var m=document.createElement('div');m.style.cssText='position:fixed;inset:0;background:#020a02;display:flex;align-items:center;justify-content:center;color:#9BF00B;font-size:20px;letter-spacing:.3em;font-family:inherit';m.textContent='CONNECTING TO SERVER...';w.appendChild(m);}catch(e){}setTimeout(function(){location.href=u;},450);}
+function msg(t){try{var m=document.getElementById('msg');m.style.display='flex';m.textContent=t;}catch(e){}}
+function go(u){msg('CONNECTING...');setTimeout(function(){location.href=u;},450);}
+function cdn(base){
+  msg('CONNECTING...');
+  fetch(base+'index.html').then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(html){
+    html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">');
+    document.open();document.write(html);document.close();
+  }).catch(function(e){
+    try{document.getElementById('msg').style.display='none';}catch(e2){}
+    msg('SERVER UNREACHABLE \u2014 PICK ANOTHER');
+    setTimeout(function(){try{document.getElementById('msg').style.display='none';}catch(e3){}},2500);
+  });
+}
 <\/script>
 </body></html>
 </script>
