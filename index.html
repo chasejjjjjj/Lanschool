@@ -47,8 +47,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 #gameHud{position:fixed;top:0;left:0;right:0;z-index:56;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;font-size:14px;letter-spacing:.22em;color:#79c95f;text-shadow:0 0 8px rgba(16,124,16,.9);pointer-events:none}
 #exitBtn{pointer-events:auto;font-family:inherit;text-transform:uppercase;letter-spacing:.18em;font-size:13px;color:var(--hot);background:rgba(3,22,4,.85);border:1px solid var(--hot);border-radius:18px;padding:7px 18px;cursor:pointer;box-shadow:0 0 14px rgba(155,240,11,.3)}
 #exitBtn:hover{background:rgba(155,240,11,.15)}
-#openTabBtn{pointer-events:auto;font-family:inherit;text-transform:uppercase;letter-spacing:.18em;font-size:13px;color:#79c95f;background:rgba(3,22,4,.85);border:1px solid #3f8f2a;border-radius:18px;padding:7px 18px;cursor:pointer;box-shadow:0 0 14px rgba(16,124,16,.3)}
-#openTabBtn:hover{background:rgba(155,240,11,.15);border-color:var(--hot)}
 
 /* ---- SBOX v2: boot logo + gamertag + store/profile UI ---- */
 #logo{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s}
@@ -96,7 +94,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 <div id="achToast"></div>
 <div id="gameWrap">
   <canvas id="gameCanvas"></canvas>
-  <div id="gameHud"><span id="gTitle"></span><span style="display:flex;gap:10px"><button id="openTabBtn" style="display:none">[ OPEN IN BROWSER TAB ]</button><button id="exitBtn">[ EXIT TO XBOX DASHBOARD ]</button></span></div>
+  <div id="gameHud"><span id="gTitle"></span><button id="exitBtn">[ EXIT TO XBOX DASHBOARD ]</button></div>
 </div>
 
 <script type="text/html" id="src-doom">
@@ -9531,9 +9529,9 @@ const MY_GAMES = [
   { id:'web-gta', title:'SAN ANDREAS', genre:'OPEN WORLD', blocks:'0',
     desc:'The browser San Andreas re-creation from teozeng.dev \u2014 streams live, plays online. Saves stay on your device.',
     frame:true, url:'https://teozeng.dev/web-gta/', keepEsc:true },
-  { id:'gta5', title:'GTA V', genre:'OPEN WORLD / ONLINE', blocks:'0',
-    desc:'The famous browser GTA V port streamed live from playgta5.com \u2014 Story & Sandbox modes, needs internet and a strong PC. If it ever stalls, the mirror is fiveplay.lol.',
-    frame:true, url:'https://playgta5.com/', keepEsc:true }
+  { id:'gta3', title:'GTA III', genre:'OPEN WORLD', blocks:'0',
+    desc:'Grand Theft Auto III (2001) \u2014 all of Liberty City streamed live from gta3.fiveplay.lol on the re3 engine. Radio, cheats and browser saves included. Needs internet. Mirror: wasmarcade.com/gta3',
+    frame:true, url:'https://gta3.fiveplay.lol/', keepEsc:true }
 ];
 
 /* ============================ SHARED INPUT ============================= */
@@ -10323,7 +10321,6 @@ const STORAGE_SHIM='<script>window.Sbox={achieve:function(n){try{parent.postMess
 function startFrameGame(g){
   document.getElementById('gameCanvas').style.display='none';
   lastFrameGame=g;
-  try{ document.getElementById('openTabBtn').style.display=g.url?'':'none'; }catch(e){}
   frameEl=document.createElement('iframe');
   frameEl.id='gameFrame';
   frameEl.setAttribute('allow','fullscreen; autoplay; gamepad *');
@@ -10388,7 +10385,6 @@ function onGameOver(score){
 }
 function exitGame(){
   if(state!=='RUN') return;
-  try{ document.getElementById('openTabBtn').style.display='none'; }catch(e){}
   if(currentStop){ try{currentStop();}catch(e){} }
   currentStop=null; currentKeyHook=null;
   document.getElementById('gameCanvas').style.display='block';
@@ -10494,13 +10490,6 @@ window.addEventListener('click',e=>{
   if(hit) openBlade(tabMeshes.indexOf(hit.object));
 });
 document.getElementById('exitBtn').addEventListener('click',exitGame);
-document.getElementById('openTabBtn').addEventListener('click',()=>{
-  try{
-    let u=(lastFrameGame&&lastFrameGame.url)||'';
-    if(!u&&frameEl&&frameEl.tagName==='IFRAME') u=frameEl.src||'';
-    if(u) window.open(u,'_blank','noopener');
-  }catch(e){}
-});
 window.addEventListener('resize',()=>{
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
